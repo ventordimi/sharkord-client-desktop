@@ -53,6 +53,7 @@ jobs:
             tools: >-
               cmake ninja-build libgtk-4-dev libnss3-dev libasound2-dev libxss1
               libxtst-dev libgbm-dev libdbus-1-dev bzip2
+              makepkg pacman-package-manager fakeroot libarchive-tools
             script: scripts/package-linux.sh
     steps:
       - uses: actions/checkout@v4

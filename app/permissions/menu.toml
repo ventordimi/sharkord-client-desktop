@@ -1,0 +1,4 @@
+[[set]]
+identifier = "menu"
+description = "The window of the menus."
+permissions = ["allow-get-menu", "allow-show-menu", "allow-close-menu", "allow-choose-in-menu"]

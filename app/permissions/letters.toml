@@ -1,0 +1,13 @@
+[[set]]
+identifier = "letters"
+description = "The window of the notifications."
+permissions = [
+  "allow-get-letters",
+  "allow-show-letters",
+  "allow-hold-letters",
+  "allow-type-in-letter",
+  "allow-answer-letter",
+  "allow-open-letter",
+  "allow-close-letter",
+  "allow-close-letters",
+]

@@ -1,0 +1,67 @@
+[package]
+name = "sharkord"
+version = "0.12.1"
+edition = "2021"
+description = "Sharkord desktop client: every server in one window"
+license = "MIT"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "=3.0.0-alpha.5", features = [] }
+
+[dependencies]
+arboard = { version = "3", default-features = false, features = ["image-data"] }
+sharkord-capture = { path = "../crates/capture" }
+base64 = "0.22"
+env_logger = "0.11"
+flate2 = "1"
+if-addrs = "0.13"
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+log = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "socks"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sys-locale = "0.3"
+tar = { version = "0.4", default-features = false }
+# alphas change under one's feet, so each is named exactly
+tauri = { version = "=3.0.0-alpha.7", features = ["unstable", "tray-icon", "image-png", "dynamic-acl"] }
+tauri-plugin-autostart = "=3.0.0-alpha.3"
+tauri-plugin-deep-link = "=3.0.0-alpha.3"
+tauri-plugin-opener = "=3.0.0-alpha.3"
+tauri-plugin-single-instance = { version = "=3.0.0-alpha.3", features = ["deep-link"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "sync", "time"] }
+url = "2"
+
+# the web view of Linux has no WebRTC, so it brings Chromium along
+[target.'cfg(target_os = "linux")'.dependencies]
+tauri = { version = "=3.0.0-alpha.7", features = ["gtk4"] }
+cef = "=156.6.1"
+gtk4 = "0.11"
+libc = "0.2"
+tauri-runtime-cef = { version = "=3.0.0-alpha.8", features = ["unstable"] }
+notify-rust = "4"
+zbus = "5"
+raw-window-handle = "0.6"
+x11rb = { version = "0.13", features = ["xinput"] }
+
+[target.'cfg(windows)'.dependencies]
+tauri-runtime-wry = { version = "=3.0.0-alpha.7", features = ["unstable"] }
+tauri-winrt-notification = "0.8"
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+  "Data_Xml_Dom",
+  "Foundation",
+  "Foundation_Collections",
+  "UI_Notifications",
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+  "Win32_Globalization",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_Input",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "0.6"

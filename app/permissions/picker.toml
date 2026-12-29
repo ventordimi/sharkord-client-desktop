@@ -1,0 +1,4 @@
+[[set]]
+identifier = "picker"
+description = "The window to choose what to share."
+permissions = ["allow-get-state", "allow-show-picker", "allow-answer-pick", "allow-set-share-settings"]

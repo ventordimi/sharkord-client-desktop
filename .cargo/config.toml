@@ -1,0 +1,4 @@
+# The GNU linker of Ubuntu 24.04 (2.41) moves the thread locals of a Windows program
+# with its address, so the program ends with 0xC0000005 before it starts. lld does not.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]

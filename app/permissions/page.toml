@@ -1,0 +1,26 @@
+[[set]]
+identifier = "page"
+description = "A server's page, granted at runtime to that server's origin."
+permissions = [
+  "allow-page-connected",
+  "allow-page-mismatch",
+  "allow-page-unread",
+  "allow-page-connection",
+  "allow-page-voice",
+  "allow-page-shared",
+  "allow-page-direct-messages",
+  "allow-page-left-conversation",
+  "allow-page-answer",
+  "allow-rail-visible",
+  "allow-toggle-rail",
+  "allow-open-settings",
+  "allow-notify",
+  "allow-page-read",
+  "allow-show-text-menu",
+  "allow-show-items-menu",
+  "allow-page-picture",
+  "allow-close-menu",
+  "allow-set-hotkeys",
+  "allow-share-start",
+  "allow-share-stop",
+]

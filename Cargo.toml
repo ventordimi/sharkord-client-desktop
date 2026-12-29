@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = ["app", "crates/capture"]
+
+[profile.release]
+# full lto takes four of ten minutes for a tenth of the size
+lto = "thin"
+strip = true

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "letters",
+  "description": "The window of the notifications.",
+  "windows": ["letters"],
+  "permissions": ["core:default", "letters"]
+}

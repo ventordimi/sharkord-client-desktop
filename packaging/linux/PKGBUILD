@@ -1,0 +1,31 @@
+# The package for Arch Linux, made by scripts/package-linux.sh. Chromium is the
+# package `cef` of Arch, it is updated with the system.
+pkgname=sharkord-client-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Sharkord desktop client'
+arch=('x86_64')
+url='@HOME@'
+license=('custom')
+depends=('cef>=@CHROMIUM@' 'cairo' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'graphene' 'gtk4'
+         'libpulse' 'libx11' 'wayland')
+optdepends=('xorg-xwayland: required in a Wayland session'
+            'xdg-desktop-portal: screen sharing in a Wayland session'
+            'libappindicator-gtk3: tray icon')
+provides=('sharkord-client')
+conflicts=('sharkord-client')
+options=('!strip' '!debug')
+source=('Sharkord-linux-portable-x64.tar.gz')
+sha256sums=('@SHA256@')
+
+package() {
+  cd "$srcdir/sharkord"
+  install -Dm755 sharkord "$pkgdir/opt/sharkord/sharkord"
+  # Chromium looks for its sandbox helper next to the app, for kernels without
+  # user namespaces
+  ln -s /usr/lib/cef/chrome-sandbox "$pkgdir/opt/sharkord/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/sharkord/sharkord "$pkgdir/usr/bin/sharkord"
+  install -Dm644 sharkord.desktop "$pkgdir/usr/share/applications/sharkord.desktop"
+  install -Dm644 sharkord.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/sharkord.png"
+}

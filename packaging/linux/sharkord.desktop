@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sharkord
+Comment=Sharkord desktop client
+Exec=sharkord %u
+Icon=sharkord
+Terminal=false
+Categories=Network;InstantMessaging;
+MimeType=x-scheme-handler/sharkord;
+StartupWMClass=sharkord

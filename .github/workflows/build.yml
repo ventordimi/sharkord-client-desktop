@@ -1,0 +1,145 @@
+# The runners start empty every time and are gone after the job, six hours at most.
+# So the compiled libraries are kept in the cache, also when a job is cut off:
+# the next run goes on from there instead of from the start.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer commit makes the build of an older one pointless, but not a release
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CARGO_NET_RETRY: 10
+  CARGO_TERM_COLOR: always
+  RUSTUP_MAX_RETRIES: 10
+  # what the cache holds, without what belongs to a single build
+  KEPT: |
+    ~/.cargo/registry/index
+    ~/.cargo/registry/cache
+    ~/.cache/cef
+    target
+    !target/**/incremental
+    !target/**/bundle
+    !target/**/*sharkord*
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # everything for Windows is cross-compiled on Linux. the bundler
+          # looks for the tray library even for a Windows app
+          - system: windows
+            target: x86_64-pc-windows-gnu
+            tools: mingw-w64 lld nsis zip libayatana-appindicator3-dev
+            script: scripts/package.sh
+          # GTK 4 and the glibc of the runner have to be older than those of the users
+          - system: linux
+            target: x86_64-unknown-linux-gnu
+            tools: >-
+              cmake ninja-build libgtk-4-dev libnss3-dev libasound2-dev libxss1
+              libxtst-dev libgbm-dev libdbus-1-dev bzip2
+            script: scripts/package-linux.sh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Tools
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config zstd ${{ matrix.tools }}
+      - name: Linker
+        if: matrix.system == 'windows'
+        # gcc looks for it only next to its own linker, see .cargo/config.toml
+        run: sudo ln -sf "$(command -v ld.lld)" /usr/bin/x86_64-w64-mingw32-ld.lld
+      - name: Rust
+        timeout-minutes: 15
+        run: |
+          rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+          rustup default stable
+      - name: Name of the libraries
+        id: name
+        env:
+          LIBRARIES: ${{ matrix.system }}
+        run: scripts/libraries.sh name
+      - name: Libraries of an earlier build
+        id: libraries
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ steps.name.outputs.name }}
+          # what a job had that was cut off
+          restore-keys: ${{ steps.name.outputs.name }}-part-
+      - name: Screens
+        working-directory: ui
+        run: |
+          npm ci
+          npm test
+      - name: Chromium
+        if: matrix.system == 'linux'
+        timeout-minutes: 30
+        run: scripts/chromium.sh
+      - name: Package
+        # leaves time to keep the libraries
+        timeout-minutes: 100
+        run: ${{ matrix.script }}
+      - name: Keep the libraries
+        if: success() && steps.libraries.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ steps.name.outputs.name }}
+      - name: Keep what is there of the libraries
+        if: (failure() || cancelled()) && steps.name.outputs.name && steps.libraries.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ steps.name.outputs.name }}-part-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharkord-${{ matrix.system }}-x64
+          path: out/*
+          if-no-files-found: error
+          # packed already
+          compression-level: 0
+          retention-days: 14
+
+  # alone may write to the repository
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes
+          gh release upload "$TAG" out/* --clobber
